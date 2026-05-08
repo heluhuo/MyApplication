@@ -1,5 +1,8 @@
+
+
 package com.example.myapplication;
 
+import android.annotation.SuppressLint;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -405,15 +408,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     protected void onResume() {
         super.onResume();
         Log.d(TAG, "onResume");
         updateLifecycleStatus("onResume");
         
         // 第五周 第2课：动态注册广播接收器
-        // 修复 SecurityException: Android 14+ 要求显式指定导出标识
-        // 对于 Android 13+ 强制要求 RECEIVER_EXPORTED/RECEIVER_NOT_EXPORTED 标志
-        // 这里使用 RECEIVER_NOT_EXPORTED 确保广播仅在本应用内接收
+        // 修复 SecurityException / lint Error:
+        // Android 13+ 强制要求 RECEIVER_EXPORTED/RECEIVER_NOT_EXPORTED 标志
+        // 这里通过运行时版本判断做适配：
+        // - Android 13+ 使用 RECEIVER_NOT_EXPORTED 确保广播仅在本应用内接收
+        // - 更低版本不需要此标志，但通过该抑制注解避免 lint 报错
         IntentFilter filter = new IntentFilter(BroadcastConstants.ACTION_EXPENSE_UPDATED);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(expenseUpdateReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
