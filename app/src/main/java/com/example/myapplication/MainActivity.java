@@ -159,7 +159,8 @@ public class MainActivity extends AppCompatActivity {
         expenseUpdateReceiver = new ExpenseUpdateReceiver();
         btnSendBroadcast.setOnClickListener(v -> {
             Intent intent = new Intent(BroadcastConstants.ACTION_EXPENSE_UPDATED);
-            // 发送自定义广播
+            // 发送自定义广播（使用显式广播方式，避免隐式广播的安全限制）
+            intent.setPackage(getPackageName());
             sendBroadcast(intent);
         });
 
@@ -411,6 +412,8 @@ public class MainActivity extends AppCompatActivity {
         
         // 第五周 第2课：动态注册广播接收器
         // 修复 SecurityException: Android 14+ 要求显式指定导出标识
+        // 对于 Android 13+ 强制要求 RECEIVER_EXPORTED/RECEIVER_NOT_EXPORTED 标志
+        // 这里使用 RECEIVER_NOT_EXPORTED 确保广播仅在本应用内接收
         IntentFilter filter = new IntentFilter(BroadcastConstants.ACTION_EXPENSE_UPDATED);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(expenseUpdateReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
